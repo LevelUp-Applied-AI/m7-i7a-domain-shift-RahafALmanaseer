@@ -5,12 +5,6 @@ Load a fine-tuned classifier from Hugging Face Hub and apply it to a corpus
 of tech / entertainment / digital-culture news articles. The model id is read
 from the environment (MODEL_HUB_ID), so the same code runs against your real
 model locally and a substitute public model in CI.
-
-The model you trained in Lab 7A is an app-review sentiment classifier
-(negative / neutral / positive). The news corpus is prose, not consumer
-reviews — the gap between the two is the domain shift you analyze.
-
-Reads label names from model.config.id2label — do NOT hard-code class names.
 """
 
 import os
@@ -28,10 +22,12 @@ def load_classifier(model_hub_id: str):
 
     Returns (model, tokenizer).
     """
-    # TODO: AutoModelForSequenceClassification.from_pretrained(model_hub_id)
-    # TODO: AutoTokenizer.from_pretrained(model_hub_id)
-    # TODO: return both
-    raise NotImplementedError
+    #AutoModelForSequenceClassification.from_pretrained(model_hub_id)
+    model = AutoModelForSequenceClassification.from_pretrained(model_hub_id)
+    #AutoTokenizer.from_pretrained(model_hub_id)
+    tokenizer = AutoTokenizer.from_pretrained(model_hub_id)
+    #return both
+    return model, tokenizer
 
 
 def predict(text: str, model, tokenizer):
@@ -42,14 +38,30 @@ def predict(text: str, model, tokenizer):
 
     Returns (predicted_label_name, predicted_probability).
     """
-    # TODO: tokenize text with truncation, max_length=128, return_tensors="pt"
-    # TODO: forward pass under torch.no_grad()
-    # TODO: softmax the logits along the last dim
-    # TODO: get argmax index and the probability at that index
-    # TODO: convert the index to a label name using model.config.id2label
-    # TODO: return (label_name, float(probability))
-    raise NotImplementedError
+    # Tokenize text with truncation, max_length=128, return_tensors="pt"
+    inputs = tokenizer(text, truncation=True, max_length=128, return_tensors="pt")
 
+    # --- السطر المضاف لحل مشكلة DistilBERT ---
+    inputs.pop("token_type_ids", None)
+    # ---------------------------------------
+
+    # Forward pass under torch.no_grad()
+    with torch.no_grad():
+        outputs = model(**inputs)
+
+    # Softmax the logits along the last dim to get probabilities
+    probabilities = torch.nn.functional.softmax(outputs.logits, dim=-1)
+
+    # Get argmax index and the probability at that index
+    conf, idx = torch.max(probabilities, dim=-1)
+
+    predicted_index = idx.item()
+    predicted_probability = conf.item()
+
+    # Convert the index to a label name using model.config.id2label
+    predicted_label_name = model.config.id2label[predicted_index]
+
+    return (predicted_label_name, float(predicted_probability))
 
 def apply_to_corpus(csv_path: str, model_hub_id: str, output_path: str) -> None:
     """
@@ -60,12 +72,33 @@ def apply_to_corpus(csv_path: str, model_hub_id: str, output_path: str) -> None:
     Output columns: article_id, text_excerpt, predicted_label, predicted_probability.
     text_excerpt is the first 200 characters of the article text.
     """
-    # TODO: load model and tokenizer once (do not re-load per row)
-    # TODO: read the CSV with pandas
-    # TODO: iterate over rows, calling predict() on the `text` column
-    # TODO: build a DataFrame with the four output columns
-    # TODO: write to output_path with index=False
-    raise NotImplementedError
+    # Load model and tokenizer once
+    model, tokenizer = load_classifier(model_hub_id)
+    model.eval() # Set model to evaluation mode
+
+    # Read the CSV with pandas
+    df = pd.read_csv(csv_path)
+
+    results = []
+
+    # Iterate over rows, calling predict() on the `text` column
+    for index, row in df.iterrows():
+        text = str(row['text'])
+        label, prob = predict(text, model, tokenizer)
+
+        # Build the result row
+        results.append({
+            "article_id": row['article_id'],
+            "text_excerpt": text[:200], # First 200 characters
+            "predicted_label": label,
+            "predicted_probability": prob
+        })
+
+    # Build a DataFrame with the four output columns
+    output_df = pd.DataFrame(results)
+
+    # Write to output_path with index=False
+    output_df.to_csv(output_path, index=False)
 
 
 def main() -> None:

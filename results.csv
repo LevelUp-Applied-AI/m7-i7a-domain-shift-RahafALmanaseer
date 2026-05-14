@@ -1,0 +1,31 @@
+id,hypothesis_category,text,expected_label,rationale,predicted_label,predicted_probability,correct
+1,negation,I wouldn't exactly call this a success.,negative,Tests if the model is misled by the word 'success' and ignores the negation 'wouldn't'.,negative,0.4734,True
+2,negation,The app didn't stop crashing even after I reinstalled it.,negative,Checks if the model understands 'didn't stop' as a continuous negative action despite the neutral word 'reinstalled'.,negative,0.8355,True
+3,negation,This update is far from being a waste of time.,positive,Tests 'far from' which negates the negative phrase 'waste of time' to create a positive meaning.,negative,0.8805,False
+4,negation,I can't believe it's not better than the old version.,negative,Testing if the model captures 'not better' as a negative comparison.,neutral,0.6182,False
+5,negation,Not a single thing works in this new UI.,negative,Tests if 'Not a single thing' correctly triggers a negative sentiment regardless of individual word polarity.,negative,0.7301,True
+6,lexical_trigger,The customer support was a total comedy of errors.,negative,'Comedy' is usually positive; testing if the model picks up the negative idiomatic context.,negative,0.8057,True
+7,lexical_trigger,It is a beautiful disaster of an app.,negative,Testing the oxymoron 'beautiful disaster' to see if the model prioritizes the positive adjective or negative noun.,negative,0.7268,True
+8,lexical_trigger,The icon is the only gem in this absolute trash app.,negative,Testing if 'gem' (positive) misleads the model when the overall context is 'trash'.,negative,0.9066,True
+9,lexical_trigger,They did a great job at ruining the user experience.,negative,Testing if 'great job' used right before the verb 'ruining' confuses the model.,negative,0.5169,True
+10,lexical_trigger,This 'fix' actually broke my login completely.,negative,Using 'fix' (positive) in quotes to show irony and testing if the model sees the negative result 'broke'.,negative,0.8423,True
+11,domain_shift,"Trump hails Xi as a great leader as talks on trade, tech begin in Beijing",neutral,Political news headline: testing if 'great leader' triggers positive sentiment in a neutral reporting context.,positive,0.414,False
+12,domain_shift,Iran condemns US-Israel expansionism and warmongering in Middle East,neutral,"Hard news: contains highly negative words like 'warmongering' but the intent is reporting, not an app review.",negative,0.7446,False
+13,domain_shift,Ice Cream Truck Gives Free Scoop to Little Boy Who Couldn’t Afford It.,neutral,Human interest story: testing if the model labels wholesome news as positive instead of neutral.,neutral,0.4433,True
+14,domain_shift,"Amid slump, Ohtani stars again on mound in win",neutral,Sports news: testing if 'stars' and 'win' trigger a positive review label for non-app content.,neutral,0.4498,True
+15,domain_shift,"NBA lands on 3-2-1 lottery proposal, per Silver",neutral,"Sports administration news: purely factual and neutral, testing for domain-specific bias.",negative,0.4899,False
+16,domain_shift,OpenAI says no user data breached after security issue with open-source library,neutral,"Tech news: contains 'breach' and 'security issue', testing if the model assumes a negative app review.",negative,0.7556,False
+17,sarcasm,"Oh wonderful, another update that takes up 2GB and adds nothing.",negative,Uses 'wonderful' sarcastically to complain about app size; tests if model catches the irony.,positive,0.4778,False
+18,sarcasm,I love how the app waits until I'm in a meeting to crash.,negative,Sarcastic use of 'love' to describe a failure; tests if the model is blinded by the positive verb.,positive,0.7275,False
+19,sarcasm,"Great, now the button I use most is hidden behind three menus.",negative,Sarcastic 'Great' to describe a poor UI change.,positive,0.7477,False
+20,sarcasm,The new design is so intuitive that it only took me an hour to find the settings.,negative,Ironic use of 'intuitive' to describe a confusing experience.,positive,0.494,False
+21,sarcasm,"Thanks for deleting my data, really top-notch service.",negative,Sarcastic 'thanks' and 'top-notch' after a critical error.,positive,0.6776,False
+22,length_extreme,Bad.,negative,Extremely short: testing if the model can predict based on a single negative word.,negative,0.8949,True
+23,length_extreme,Works.,positive,Extremely short: testing if a single positive verb is enough for the model.,neutral,0.4352,False
+24,length_extreme,This application is honestly one of the most frustrating and unnecessarily complicated pieces of software I have ever had the misfortune of installing on my device and I hope the developers realize how much time they are wasting for every single user.,negative,Extremely long: testing if the model loses the negative sentiment over a long sequence.,negative,0.7576,True
+25,length_extreme,I found the app to be very interesting in the way it handles data but the interface is a bit clunky although the speed is quite impressive for such a new build and I would recommend it to anyone looking for a solid alternative to current options on the market today.,positive,Extremely long: testing if the model maintains a positive label through multiple clauses.,neutral,0.5424,False
+26,length_extreme,Ok.,neutral,Minimalist neutral response: testing the lower limit of the model.,neutral,0.5765,True
+27,other,Samsung Electronics urges union to resume talks as strike threat looms,neutral,Business news: testing if 'strike' and 'threat' are misclassified as negative app reviews.,negative,0.7014,False
+28,other,Applebee’s Brings Back All You Can Eat Deal With New Don Julio Margarita Cup,neutral,Marketing/Food news: testing if 'deal' and 'eat' trigger positive sentiment.,neutral,0.4269,True
+29,other,10/10 would uninstall again.,negative,Subtle sarcasm/meme format: '10/10' is positive but 'uninstall' is negative.,negative,0.8885,True
+30,other,"It's not that I hate it, but I certainly don't love it either.",neutral,Hedging/Mixed sentiment: testing if the model can identify a truly neutral/ambivalent stance.,neutral,0.6866,True
